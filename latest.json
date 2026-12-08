@@ -1,10 +1,10 @@
 {
-  "version": "1.23.2",
-  "file": "app-1.23.2.asar",
-  "sha256": "841a17a60a3bc57006e0ac700c638b04cef0690c19bf2e1a2892aed3434a9905",
-  "size": 1771355,
+  "version": "1.24.0",
+  "file": "app-1.24.0.asar",
+  "sha256": "515361faf0590c8326bc1b502db634e30362d942c25fe8a9a7d0c73d06b05906",
+  "size": 1784274,
   "requiresBundle": "1.2.0",
-  "notes": "Criar anúncio: vários fornecedores no rascunho, que vão junto quando publicar.",
+  "notes": "Produtos e anúncios: anúncios iguais agrupados (catálogo junto do padrão, mesmo EAN, SKU ou nome), marcação de Padrão, Catálogo, Dropshipping e Estoque próprio, e filtros por tipo, forma de venda e categoria.",
   "installerUrl": "https://github.com/DreenWolks/ponte-atualizacoes/releases",
-  "publishedAt": "2026-11-14T13:53:37.675Z"
+  "publishedAt": "2026-12-08T17:32:22.275Z"
 }
