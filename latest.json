@@ -1,10 +1,10 @@
 {
-  "version": "1.25.0",
-  "file": "app-1.25.0.asar",
-  "sha256": "80bd32b8ccc46d4c3bcbb2c7a3f125a4add11401be50c0dfe8da76650a29851b",
-  "size": 1800038,
+  "version": "1.26.0",
+  "file": "app-1.26.0.asar",
+  "sha256": "260a098336fbd48209b7bb7f113f32b40ea20a4c3316755f1472e30bd55d836b",
+  "size": 1810362,
   "requiresBundle": "1.2.0",
-  "notes": "Anúncios iguais: EAN e SKU repetidos só juntam anúncios quando marca, modelo, cor e tamanho batem (a Chelsea não entra mais no grupo da Brooklyn). Cada anúncio do grupo mostra por que está ali, e dá para tirar um anúncio do grupo ou marcar anúncios como iguais. Novos filtros: marca, conta, envio (Full, Flex, frete grátis), clássico/premium, vendas em 30 dias, lucro, fornecedor, anúncios iguais e faixa de preço; a busca aceita várias palavras sem acento.",
+  "notes": "Produtos e anúncios mais fáceis de ler: cada anúncio tem uma faixa e um selo com a situação (ativo, estoque baixo, sem estoque, pausado, em revisão, finalizado). Pausados, sem estoque e finalizados ficam apagados. Os anúncios de catálogo mostram se estão ganhando, dividindo ou perdendo o destaque (o que está ganhando fica dourado), e os que mais vendem em 30 dias ganham o selo Vendendo bem. Nova ordem: Situação, com ativos e ganhadores primeiro.",
   "installerUrl": "https://github.com/DreenWolks/ponte-atualizacoes/releases",
-  "publishedAt": "2026-12-09T16:45:07.846Z"
+  "publishedAt": "2026-12-09T17:02:08.200Z"
 }
