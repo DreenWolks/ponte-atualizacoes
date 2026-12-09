@@ -1,10 +1,10 @@
 {
-  "version": "1.24.0",
-  "file": "app-1.24.0.asar",
-  "sha256": "515361faf0590c8326bc1b502db634e30362d942c25fe8a9a7d0c73d06b05906",
-  "size": 1784274,
+  "version": "1.25.0",
+  "file": "app-1.25.0.asar",
+  "sha256": "80bd32b8ccc46d4c3bcbb2c7a3f125a4add11401be50c0dfe8da76650a29851b",
+  "size": 1800038,
   "requiresBundle": "1.2.0",
-  "notes": "Produtos e anúncios: anúncios iguais agrupados (catálogo junto do padrão, mesmo EAN, SKU ou nome), marcação de Padrão, Catálogo, Dropshipping e Estoque próprio, e filtros por tipo, forma de venda e categoria.",
+  "notes": "Anúncios iguais: EAN e SKU repetidos só juntam anúncios quando marca, modelo, cor e tamanho batem (a Chelsea não entra mais no grupo da Brooklyn). Cada anúncio do grupo mostra por que está ali, e dá para tirar um anúncio do grupo ou marcar anúncios como iguais. Novos filtros: marca, conta, envio (Full, Flex, frete grátis), clássico/premium, vendas em 30 dias, lucro, fornecedor, anúncios iguais e faixa de preço; a busca aceita várias palavras sem acento.",
   "installerUrl": "https://github.com/DreenWolks/ponte-atualizacoes/releases",
-  "publishedAt": "2026-12-08T17:32:22.275Z"
+  "publishedAt": "2026-12-09T16:45:07.846Z"
 }
