@@ -1,10 +1,10 @@
 {
-  "version": "1.26.1",
-  "file": "app-1.26.1.asar",
-  "sha256": "eb5323c76959f8949a884e8cd331dc37973176dd4b62e6dd91a3c49f7e3c5e49",
-  "size": 1812237,
+  "version": "1.26.2",
+  "file": "app-1.26.2.asar",
+  "sha256": "e594edb6eb9d74aa7151b8b1ae28beb840f9bf4a483cc4ce3432994e9912cefb",
+  "size": 1813098,
   "requiresBundle": "1.2.0",
-  "notes": "Anúncios iguais mais precisos: os anúncios ligados pelo catálogo do Mercado Livre também precisam ter a mesma cor, tamanho e código para ficarem juntos. Marrom claro e marrom escuro agora são cores diferentes, e a cor e o tamanho cadastrados no anúncio do ML também contam (depois de Atualizar anúncios).",
+  "notes": "Perguntas respondidas pelo site ou app do Mercado Livre agora somem do Ponte na checagem seguinte (cerca de 1 minuto). Anúncios iguais: a cor cadastrada no anúncio vale mais que o título (o \"ouro\" das ferragens e o \"marrom\" sem tom não juntam mais cores diferentes) e o tamanho vem só do título e do atributo de tamanho.",
   "installerUrl": "https://github.com/DreenWolks/ponte-atualizacoes/releases",
-  "publishedAt": "2026-12-14T16:48:34.083Z"
+  "publishedAt": "2026-12-14T16:58:44.898Z"
 }
