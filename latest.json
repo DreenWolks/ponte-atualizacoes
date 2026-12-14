@@ -1,10 +1,10 @@
 {
-  "version": "1.26.2",
-  "file": "app-1.26.2.asar",
-  "sha256": "e594edb6eb9d74aa7151b8b1ae28beb840f9bf4a483cc4ce3432994e9912cefb",
-  "size": 1813098,
+  "version": "1.26.3",
+  "file": "app-1.26.3.asar",
+  "sha256": "b10fd699b693f0806eb1269c68d9096b88d204cc05431d04a3fc5c2af1340c98",
+  "size": 1818102,
   "requiresBundle": "1.2.0",
-  "notes": "Perguntas respondidas pelo site ou app do Mercado Livre agora somem do Ponte na checagem seguinte (cerca de 1 minuto). Anúncios iguais: a cor cadastrada no anúncio vale mais que o título (o \"ouro\" das ferragens e o \"marrom\" sem tom não juntam mais cores diferentes) e o tamanho vem só do título e do atributo de tamanho.",
+  "notes": "Contas da equipe: um dono pode tirar da equipe qualquer conta do Mercado Livre, mesmo a que foi compartilhada por outro computador (Ajustes ou Equipe > O que a equipe vê). Remover uma conta compartilhada em Ajustes agora também tira a conta da equipe. Quem não é dono pode esconder a conta no próprio computador.",
   "installerUrl": "https://github.com/DreenWolks/ponte-atualizacoes/releases",
-  "publishedAt": "2026-12-14T16:58:44.898Z"
+  "publishedAt": "2026-12-14T17:33:33.204Z"
 }
