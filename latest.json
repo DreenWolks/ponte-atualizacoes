@@ -1,10 +1,10 @@
 {
-  "version": "1.26.0",
-  "file": "app-1.26.0.asar",
-  "sha256": "260a098336fbd48209b7bb7f113f32b40ea20a4c3316755f1472e30bd55d836b",
-  "size": 1810362,
+  "version": "1.26.1",
+  "file": "app-1.26.1.asar",
+  "sha256": "eb5323c76959f8949a884e8cd331dc37973176dd4b62e6dd91a3c49f7e3c5e49",
+  "size": 1812237,
   "requiresBundle": "1.2.0",
-  "notes": "Produtos e anúncios mais fáceis de ler: cada anúncio tem uma faixa e um selo com a situação (ativo, estoque baixo, sem estoque, pausado, em revisão, finalizado). Pausados, sem estoque e finalizados ficam apagados. Os anúncios de catálogo mostram se estão ganhando, dividindo ou perdendo o destaque (o que está ganhando fica dourado), e os que mais vendem em 30 dias ganham o selo Vendendo bem. Nova ordem: Situação, com ativos e ganhadores primeiro.",
+  "notes": "Anúncios iguais mais precisos: os anúncios ligados pelo catálogo do Mercado Livre também precisam ter a mesma cor, tamanho e código para ficarem juntos. Marrom claro e marrom escuro agora são cores diferentes, e a cor e o tamanho cadastrados no anúncio do ML também contam (depois de Atualizar anúncios).",
   "installerUrl": "https://github.com/DreenWolks/ponte-atualizacoes/releases",
-  "publishedAt": "2026-12-09T17:02:08.200Z"
+  "publishedAt": "2026-12-14T16:48:34.083Z"
 }
