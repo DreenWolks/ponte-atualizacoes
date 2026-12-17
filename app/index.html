@@ -55,6 +55,14 @@
   .btn svg { width: 17px; height: 17px; }
   .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .acts .btn { flex: 1; }
+  #scan { position: fixed; inset: 0; z-index: 50; background: #000; }
+  #scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #scan .sc-frame { position: absolute; left: 8%; right: 8%; top: 32%; height: 22%; border: 3px solid rgba(255,255,255,.85); border-radius: 18px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35); }
+  #scan .sc-top { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; }
+  #scan .sc-bottom { position: absolute; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .sc-last { background: rgba(15,22,38,.92); color: #e6eaf3; border-radius: 16px; padding: 12px 14px; border: 2px solid transparent; }
+  .sc-last.ok { border-color: #3ccf8e; } .sc-last.bad { border-color: #f0626e; }
+  .sc-n { font-size: 30px; min-width: 44px; text-align: right; }
   .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--raised2); color: var(--text2); white-space: nowrap; }
   .chip.sale { background: color-mix(in srgb, var(--sale) 18%, transparent); color: var(--sale); }
   .chip.sup { background: color-mix(in srgb, var(--supply) 18%, transparent); color: var(--supply); }
@@ -153,6 +161,7 @@
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     spark: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/>',
   };
   function ic(name, cls) { return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + I[name] + '</svg>'; }
 
@@ -306,7 +315,7 @@
   function route() { var h = location.hash.replace(/^#/, '') || 'inicio'; var m = h.match(/^([a-z]+)(?:=(.+))?$/); return m ? { name: m[1], id: m[2] ? decodeURIComponent(m[2]) : null } : { name: 'inicio' }; }
   function go(h) { if (location.hash !== '#' + h) location.hash = h; else render(); }
   window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); });
-  var TAB_OF = { inicio: 'inicio', vendas: 'vendas', venda: 'vendas', perguntas: 'atend', mensagens: 'atend', msg: 'atend', reclamacoes: 'atend', anuncios: 'estoque', anuncio: 'estoque', estoque: 'estoque', mais: 'mais' };
+  var TAB_OF = { inicio: 'inicio', vendas: 'vendas', venda: 'vendas', perguntas: 'atend', mensagens: 'atend', msg: 'atend', reclamacoes: 'atend', anuncios: 'estoque', anuncio: 'estoque', estoque: 'estoque', conferir: 'estoque', mais: 'mais' };
 
   var STATUS = { novo: 'A comprar', comprado: 'Comprado', enviado: 'Enviado', entregue: 'Entregue', problema: 'Problema' };
   var SHIP = { pending: 'pendente', handling: 'em preparação', ready_to_ship: 'pronto para enviar', shipped: 'a caminho', delivered: 'entregue', not_delivered: 'não entregue', cancelled: 'cancelado' };
@@ -560,7 +569,7 @@
 
   function pageEstoque(sub) {
     var s = S();
-    var html = '<div class="seg">' + [['anuncios', 'Anúncios (' + s.items.length + ')'], ['estoque', 'Estoque compartilhado']].map(function (x) { return '<button class="' + (sub === x[0] ? 'on' : '') + '" data-go="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var html = '<div class="seg">' + [['anuncios', 'Anúncios (' + s.items.length + ')'], ['estoque', 'Estoque compartilhado'], ['conferir', 'Conferir']].map(function (x) { return '<button class="' + (sub === x[0] ? 'on' : '') + '" data-go="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (sub === 'anuncios') {
       var f = ui.filters;
       var lim = s.lowStock != null ? s.lowStock : 3;
@@ -688,6 +697,203 @@
     return html;
   }
 
+  /* ------------------------------------------------------------ conferência de estoque (Olist) pela câmera
+   * a contagem fica guardada neste celular e vai de uma vez para o computador principal ao tocar em Enviar */
+  var CF_KEY = KEY + '-conf';
+  var cf = (function () { try { var c = JSON.parse(localStorage.getItem(CF_KEY)); if (c && c.codes) return c; } catch (e) { /* vazio */ } return { codes: {}, order: [], at: null }; })();
+  var olcat = { map: null, at: null, ver: null, loading: false, err: null };
+  (function () { try { var c = JSON.parse(localStorage.getItem(KEY + '-olcat')); if (c && c.team === st.team && c.p) catBuild(c); } catch (e) { /* sem cópia */ } })();
+  function cfSave() { try { localStorage.setItem(CF_KEY, JSON.stringify(cf)); } catch (e) { /* cheio */ } }
+  function eanN(x) { return String(x || '').replace(/\D/g, '').replace(/^0+/, ''); }
+  function catBuild(doc) {
+    var m = {};
+    (doc.p || []).forEach(function (r) { var o = { id: r[0], c: r[1], n: r[3] }; if (r[2]) m['e' + r[2]] = m['e' + r[2]] ? 'dup' : o; if (r[1]) m['c' + String(r[1]).toUpperCase().replace(/\s+/g, '')] = o; });
+    olcat.map = m; olcat.at = doc.at; olcat.ver = doc.version || null;
+  }
+  function catLoad(force) {
+    if (olcat.loading || (!force && olcat.map && olcat.fetched && Date.now() - olcat.fetched < 30 * 60e3)) return;
+    olcat.loading = true;
+    getDoc('olist', 'cat', olcat.ver != null ? olcat.ver : undefined).then(function (d) {
+      olcat.loading = false; olcat.fetched = Date.now(); olcat.err = null;
+      if (d && d.unchanged) return;
+      if (d && d.data && d.data.p) { var doc = { p: d.data.p, at: d.data.at, version: d.version, team: st.team }; catBuild(doc); try { localStorage.setItem(KEY + '-olcat', JSON.stringify(doc)); } catch (e) { /* cheio */ } }
+      if (location.hash === '#conferir') softRender();
+    }, function (e) { olcat.loading = false; olcat.err = e.message; });
+  }
+  function catFind(code) {
+    if (!olcat.map) return null;
+    var g = eanN(code);
+    var a = /^\d{6,14}$/.test(code) ? olcat.map['e' + g] : null;
+    if (a) return a;
+    return olcat.map['c' + String(code).toUpperCase().replace(/\s+/g, '')] || null;
+  }
+  function cfAdd(code, q) {
+    code = String(code || '').trim().replace(/\s+/g, '');
+    if (!code) return;
+    if (!cf.codes[code]) cf.order.unshift(code); else { cf.order = cf.order.filter(function (c) { return c !== code; }); cf.order.unshift(code); }
+    cf.codes[code] = Math.max(0, (cf.codes[code] || 0) + q);
+    if (!cf.codes[code]) { delete cf.codes[code]; cf.order = cf.order.filter(function (c) { return c !== code; }); }
+    cf.at = new Date().toISOString();
+    cfSave();
+  }
+  function cfTotals() { var n = 0, k = 0, unk = 0; Object.keys(cf.codes).forEach(function (c) { n += cf.codes[c]; k++; var h = catFind(c); if (olcat.map && (!h || h === 'dup') && h !== 'dup') unk++; }); return { pieces: n, codes: k, unk: unk }; }
+  // EAN-13/EAN-8/UPC: confere o dígito verificador para não contar leitura errada
+  function eanOk(code) {
+    if (!/^\d{8}$|^\d{12,14}$/.test(code)) return true;
+    var d = code.split('').map(Number), chk = d.pop(), s = 0;
+    for (var i = d.length - 1, w = 3; i >= 0; i--, w = w === 3 ? 1 : 3) s += d[i] * w;
+    return (10 - (s % 10)) % 10 === chk;
+  }
+  function pageConferir() {
+    catLoad();
+    var t = cfTotals();
+    var html = '';
+    if (!can('estoque')) return html + '<div class="empty">Você não tem permissão de estoque na equipe.</div>';
+    html += '<div class="card"><div class="t">Conferir o estoque da loja</div><div class="small muted" style="margin-top:4px">Aponte a câmera para o código de barras de cada peça. A contagem fica neste celular; no fim, toque em <b>Enviar para o computador</b>. Lá, na Ponte (Olist → Conferência), a contagem é revisada e o estoque do Olist é ajustado.</div>' +
+      (olcat.map ? '' : '<div class="small" style="margin-top:8px;color:var(--sale)">' + (olcat.loading ? 'Buscando o cadastro do Olist…' : 'O cadastro do Olist ainda não chegou (o computador principal precisa estar com o Olist ligado). Dá para contar: os nomes aparecem no computador.') + '</div>') +
+      '<div class="acts" style="margin-top:12px"><button class="btn main block" data-cf="cam">' + ic('scan') + ' Abrir a câmera</button></div>' +
+      '<div class="row" style="margin-top:10px;gap:8px"><input id="cfcode" inputmode="numeric" placeholder="ou digite o código" style="flex:1;margin:0"><button class="btn" data-cf="type">Somar</button></div></div>';
+    html += '<div class="card"><div class="row"><div class="grow"><b class="num" style="font-size:22px">' + t.pieces + '</b> <span class="small muted">' + (t.pieces === 1 ? 'peça' : 'peças') + ' em ' + t.codes + ' ' + (t.codes === 1 ? 'código' : 'códigos') + '</span>' + (t.unk ? '<div class="small" style="color:var(--loss)">' + t.unk + ' fora do cadastro do Olist</div>' : '') + '</div></div>' +
+      '<div class="acts" style="margin-top:10px"><button class="btn sup" data-cf="send"' + (t.codes && !ui.busy.cfsend ? '' : ' disabled') + '>' + (ui.busy.cfsend ? 'Enviando…' : 'Enviar para o computador') + '</button></div>' +
+      (t.codes ? '<div class="acts"><button class="btn ghost danger" data-cf="clear">Apagar a contagem</button></div>' : '') + '</div>';
+    cf.order.slice(0, 300).forEach(function (c) {
+      var h = catFind(c);
+      var name = h && h !== 'dup' ? h.n : h === 'dup' ? 'EAN em mais de um produto do Olist' : olcat.map ? 'Não está no cadastro do Olist' : 'Código ' + c;
+      html += '<div class="card"><div class="row"><div class="grow"><div class="t clamp2"' + (olcat.map && (!h || h === 'dup') ? ' style="color:var(--loss)"' : '') + '>' + esc(name) + '</div><div class="small muted ell">' + esc(c) + (h && h !== 'dup' ? ' · ' + esc(h.c) : '') + '</div></div>' +
+        '<div class="stepper"><button class="btn" data-cf="minus" data-c="' + esc(c) + '">−</button><input inputmode="numeric" data-cfn="' + esc(c) + '" value="' + cf.codes[c] + '"><button class="btn" data-cf="plus" data-c="' + esc(c) + '">+</button></div></div></div>';
+    });
+    return html;
+  }
+  // câmera: fica fora do #app para o redesenho da tela não desligar o vídeo
+  var SC = { stream: null, det: null, timer: null, lastCode: null, lastSeen: 0, last: null, zx: null, ctx: null };
+  function beep(ok) {
+    try {
+      SC.ctx = SC.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = SC.ctx.createOscillator(), g = SC.ctx.createGain();
+      o.frequency.value = ok ? 1250 : 330; o.type = ok ? 'sine' : 'square';
+      g.gain.setValueAtTime(0.0001, SC.ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.25, SC.ctx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, SC.ctx.currentTime + (ok ? 0.12 : 0.3));
+      o.connect(g); g.connect(SC.ctx.destination); o.start(); o.stop(SC.ctx.currentTime + (ok ? 0.13 : 0.32));
+    } catch (e) { /* sem som */ }
+    if (navigator.vibrate) navigator.vibrate(ok ? 40 : [60, 60, 60]);
+  }
+  function scanLast() {
+    var el = document.getElementById('scLast'); if (!el) return;
+    var l = SC.last;
+    if (!l) { el.innerHTML = '<b>Aponte para o código de barras</b><div class="small">Cada leitura soma 1 peça. Para contar a mesma peça de novo, tire o código da frente da câmera e aponte outra vez.</div>'; el.className = 'sc-last'; return; }
+    var h = catFind(l.code);
+    var bad = olcat.map && (!h || h === 'dup');
+    el.className = 'sc-last ' + (bad ? 'bad' : 'ok');
+    el.innerHTML = '<div class="row"><div class="grow"><b class="clamp2">' + esc(h && h !== 'dup' ? h.n : bad ? (h === 'dup' ? 'EAN em mais de um produto do Olist' : 'Não está no cadastro do Olist') : 'Código lido') + '</b><div class="small">' + esc(l.code) + '</div></div><b class="sc-n num">' + (cf.codes[l.code] || 0) + '</b></div>' +
+      '<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-cf="sc-minus">−1</button><button class="btn sm" data-cf="sc-plus">+1</button><span class="small grow" style="text-align:right">' + cfTotals().pieces + ' peças no total</span></div>';
+  }
+  function onCode(code, fmt) {
+    var now = Date.now();
+    code = String(code || '').trim();
+    if (!code) return;
+    // a mesma peça parada na frente da câmera não conta de novo
+    if (code === SC.lastCode && now - SC.lastSeen < 900) { SC.lastSeen = now; return; }
+    if (/ean|upc/i.test(fmt || '') && !eanOk(code)) return;
+    SC.lastCode = code; SC.lastSeen = now;
+    cfAdd(code, 1);
+    SC.last = { code: code };
+    var h = catFind(code);
+    beep(!(olcat.map && (!h || h === 'dup')));
+    scanLast();
+  }
+  function scanClose() {
+    clearTimeout(SC.timer); SC.timer = null;
+    if (SC.zx) { try { SC.zx.reset(); } catch (e) { /* ok */ } SC.zx = null; }
+    if (SC.stream) SC.stream.getTracks().forEach(function (t) { t.stop(); });
+    SC.stream = null; SC.det = null;
+    var o = document.getElementById('scan'); if (o) o.remove();
+    document.body.style.overflow = '';
+    render();
+  }
+  function loadZxing() {
+    if (window.ZXing) return Promise.resolve(window.ZXing);
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+      s.onload = function () { window.ZXing ? res(window.ZXing) : rej(new Error('Não deu para carregar o leitor de códigos.')); };
+      s.onerror = function () { rej(new Error('Não deu para carregar o leitor de códigos. Confira a internet.')); };
+      document.head.appendChild(s);
+    });
+  }
+  function scanOpen() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Este navegador não libera a câmera. Use o Chrome no Android ou o Safari no iPhone.', true); return; }
+    var o = document.createElement('div');
+    o.id = 'scan';
+    o.innerHTML = '<video id="scVideo" playsinline muted autoplay></video><div class="sc-frame"></div>' +
+      '<div class="sc-top"><button class="btn sm" data-cf="sc-close">Fechar</button><button class="btn sm" data-cf="sc-torch" id="scTorch" style="display:none">Lanterna</button></div>' +
+      '<div class="sc-bottom"><div id="scLast" class="sc-last"></div></div>';
+    document.body.appendChild(o);
+    document.body.style.overflow = 'hidden';
+    scanLast();
+    var video = document.getElementById('scVideo');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (stream) {
+      if (!document.getElementById('scan')) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      SC.stream = stream;
+      var track = stream.getVideoTracks()[0];
+      try { var caps = track.getCapabilities ? track.getCapabilities() : {}; if (caps.torch) document.getElementById('scTorch').style.display = ''; if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () { return null; }); } catch (e) { /* sem ajustes */ }
+      var wanted = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar'];
+      if ('BarcodeDetector' in window) {
+        video.srcObject = stream; video.play().catch(function () { return null; });
+        return window.BarcodeDetector.getSupportedFormats().then(function (fmts) {
+          SC.det = new window.BarcodeDetector({ formats: wanted.filter(function (f) { return fmts.indexOf(f) >= 0; }) });
+          (function loop() {
+            if (!SC.stream) return;
+            var go = function () { SC.timer = setTimeout(loop, 110); };
+            if (video.readyState < 2) { go(); return; }
+            SC.det.detect(video).then(function (list) { if (list && list.length) onCode(list[0].rawValue, list[0].format); }, function () { return null; }).then(go);
+          })();
+        });
+      }
+      // iPhone e navegadores sem o leitor nativo: ZXing
+      return loadZxing().then(function (ZX) {
+        var hints = new Map();
+        hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.EAN_13, ZX.BarcodeFormat.EAN_8, ZX.BarcodeFormat.UPC_A, ZX.BarcodeFormat.UPC_E, ZX.BarcodeFormat.CODE_128, ZX.BarcodeFormat.CODE_39, ZX.BarcodeFormat.ITF]);
+        SC.zx = new ZX.BrowserMultiFormatReader(hints, 120);
+        SC.zx.decodeFromStream(stream, video, function (res) { if (res) onCode(res.getText(), String(ZX.BarcodeFormat[res.getBarcodeFormat()] || '')); });
+      });
+    }).catch(function (e) {
+      scanClose();
+      toast(/denied|permission|notallowed/i.test(String(e && (e.name + ' ' + e.message))) ? 'A câmera foi bloqueada. Libere a câmera para este site nas configurações do navegador.' : (e && e.message) || 'Não deu para abrir a câmera.', true);
+    });
+  }
+  function cfSend() {
+    var codes = {};
+    Object.keys(cf.codes).forEach(function (c) { codes[c] = cf.codes[c]; });
+    busy('cfsend', function () {
+      return command({ type: 'olist_count', codes: codes }).then(function (r) {
+        // só apaga o que foi enviado (pode ter contado mais enquanto enviava)
+        Object.keys(codes).forEach(function (c) { cf.codes[c] = (cf.codes[c] || 0) - codes[c]; if (cf.codes[c] <= 0) { delete cf.codes[c]; cf.order = cf.order.filter(function (x) { return x !== c; }); } });
+        cfSave();
+        return r;
+      });
+    }, function (r) { return 'Enviado: ' + r.pieces + ' ' + (r.pieces === 1 ? 'peça' : 'peças') + (r.unknown ? ' (' + r.unknown + ' ' + (r.unknown === 1 ? 'código fora' : 'códigos fora') + ' do Olist)' : '') + '. Revise e ajuste no computador.'; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-cf]');
+    if (!t || t.disabled) return;
+    var a = t.dataset.cf;
+    if (a === 'cam') { scanOpen(); return; }
+    if (a === 'sc-close') { scanClose(); return; }
+    if (a === 'sc-torch') { var tr = SC.stream && SC.stream.getVideoTracks()[0]; if (tr) { SC.torch = !SC.torch; tr.applyConstraints({ advanced: [{ torch: SC.torch }] }).catch(function () { toast('Esta câmera não liga a lanterna.', true); }); } return; }
+    if (a === 'sc-plus' || a === 'sc-minus') { if (SC.last) { cfAdd(SC.last.code, a === 'sc-plus' ? 1 : -1); scanLast(); } return; }
+    if (a === 'type') { var inp = $('#cfcode'); var v = inp ? inp.value.trim() : ''; if (!v) return; cfAdd(v, 1); inp.value = ''; render(); return; }
+    if (a === 'plus' || a === 'minus') { cfAdd(t.dataset.c, a === 'plus' ? 1 : -1); render(); return; }
+    if (a === 'send') { cfSend(); return; }
+    if (a === 'clear') { if (window.confirm('Apagar a contagem deste celular? O que já foi enviado continua no computador.')) { cf = { codes: {}, order: [], at: null }; cfSave(); render(); } return; }
+  });
+  document.addEventListener('change', function (e) {
+    var c = e.target && e.target.dataset && e.target.dataset.cfn;
+    if (!c) return;
+    var n = Math.max(0, Math.round(num(e.target.value)) || 0);
+    cf.codes[c] = n; if (!n) { delete cf.codes[c]; cf.order = cf.order.filter(function (x) { return x !== c; }); }
+    cfSave(); render();
+  });
+  document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'cfcode' && e.key === 'Enter') { e.preventDefault(); var v = e.target.value.trim(); if (v) { cfAdd(v, 1); e.target.value = ''; render(); } } });
+
   /* ------------------------------------------------------------ desenho */
   function render() {
     var app = $('#app');
@@ -709,7 +915,7 @@
     }
     var r = route();
     var tab = TAB_OF[r.name] || 'inicio';
-    var titles = { inicio: st.teamName || 'Ponte', vendas: 'Vendas', venda: 'Venda', perguntas: 'Atendimento', mensagens: 'Atendimento', reclamacoes: 'Atendimento', msg: 'Conversa', anuncios: 'Estoque', anuncio: 'Anúncio', estoque: 'Estoque', mais: 'Mais' };
+    var titles = { inicio: st.teamName || 'Ponte', vendas: 'Vendas', venda: 'Venda', perguntas: 'Atendimento', mensagens: 'Atendimento', reclamacoes: 'Atendimento', msg: 'Conversa', anuncios: 'Estoque', anuncio: 'Anúncio', estoque: 'Estoque', conferir: 'Conferir estoque', mais: 'Mais' };
     var back = r.name === 'venda' ? 'vendas' : r.name === 'msg' ? 'mensagens' : r.name === 'anuncio' ? 'anuncios' : null;
     var body = noticeHTML();
     if (ui.snap && !ui.moved) {
@@ -719,6 +925,7 @@
       else if (r.name === 'perguntas' || r.name === 'mensagens' || r.name === 'reclamacoes') body += pageAtend(r.name);
       else if (r.name === 'msg') body += pageMsg(r.id);
       else if (r.name === 'anuncios' || r.name === 'estoque') body += pageEstoque(r.name);
+      else if (r.name === 'conferir') body += pageEstoque('conferir') + pageConferir();
       else if (r.name === 'anuncio') body += pageAnuncio(r.id);
     }
     if (r.name === 'mais') body += pageMais();
