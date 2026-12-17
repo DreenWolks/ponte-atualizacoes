@@ -1,10 +1,10 @@
 {
-  "version": "1.27.0",
-  "file": "app-1.27.0.asar",
-  "sha256": "45df8c3db37270fa6319121e06805b35b86a7285aa6170aa0f7247367c2eb680",
-  "size": 1906988,
+  "version": "1.27.1",
+  "file": "app-1.27.1.asar",
+  "sha256": "ceccb2286693ff950d8656c96253be5918ccdf8352d4b46e31fa1974238f7ffa",
+  "size": 1907522,
   "requiresBundle": "1.2.0",
-  "notes": "Nova seção Olist: ligue com o token da API do Olist e veja o estoque do Olist ao lado dos anúncios (estoque diferente, anúncios sem produto no Olist e produtos com estoque sem anúncio, com planilhas). Conferência de estoque com o leitor de código de barras ou com a câmera do celular (Ponte no celular → Estoque → Conferir): a Ponte compara com o saldo do Olist e, depois que você revisa, lança o balanço só do que estiver diferente. Em Produtos, cada anúncio mostra o saldo do Olist e há um filtro novo (Mais filtros → Olist).",
+  "notes": "Correção: a página Produtos e anúncios voltou a abrir. Um anúncio de catálogo com situação de disputa desconhecida travava a lista quando ficava num grupo de anúncios iguais. Agora um anúncio com dado inesperado nunca derruba a lista inteira.",
   "installerUrl": "https://github.com/DreenWolks/ponte-atualizacoes/releases",
-  "publishedAt": "2026-12-17T14:42:26.149Z"
+  "publishedAt": "2026-12-17T15:36:15.851Z"
 }
